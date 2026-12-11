@@ -1,0 +1,18 @@
+SUPPLYSPHERE LIST ENDPOINT FIX
+
+The shared list handler sorted every Prisma model by `createdAt`. Several models in this schema do not have that field (Warehouse, Item, Bom, WorkOrder, QualityInspection); GoodsReceipt uses `receivedAt`. That causes Prisma validation errors and HTTP 500 responses when those pages load.
+
+From the SupplySphere project root in PowerShell:
+
+Copy-Item ".\apps\api\src\routes\domain.ts" ".\apps\api\src\routes\domain.ts.backup" -Force
+Copy-Item "<EXTRACTED_PATCH>\apps\api\src\routes\domain.ts" ".\apps\api\src\routes\domain.ts" -Force
+
+docker compose build api
+docker compose up -d --force-recreate api
+
+Then check:
+Invoke-RestMethod http://localhost:4019/health
+
+Sign in again and reload Warehouses, Items, Goods Receipts, Bills of Materials, Work Orders, and Quality Inspections.
+
+This fix removes the invalid generic sort. It does not alter database data or volumes.

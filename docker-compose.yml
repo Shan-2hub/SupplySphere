@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-supplysphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-supplysphere_local}
+      POSTGRES_DB: ${POSTGRES_DB:-supplysphere}
+    ports: ["${POSTGRES_PORT:-55439}:5432"]
+    volumes: [supplysphere_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-supplysphere} -d ${POSTGRES_DB:-supplysphere}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    ports: ["${REDIS_PORT:-56379}:6379"]
+    volumes: [supplysphere_redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  api:
+    build: ./apps/api
+    env_file: .env
+    ports: ["${API_PORT:-4019}:4019"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    command: sh -c "npx prisma db push && npm run start"
+  planning:
+    build: ./services/planning
+    ports: ["${PLANNING_PORT:-8019}:8019"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8019/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  web:
+    build: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4019/api/v1}
+    ports: ["${WEB_PORT:-3019}:3000"]
+    depends_on: [api]
+volumes:
+  supplysphere_pg:
+  supplysphere_redis:

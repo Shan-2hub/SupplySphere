@@ -1,0 +1,18 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import {randomUUID} from "crypto";
+import auth from "./routes/auth";
+import domain from "./routes/domain";
+import {authenticate} from "./middleware/auth";
+const app=express();
+app.use(helmet()); app.use(cors({origin:true,credentials:true})); app.use(express.json({limit:"1mb"}));
+app.use((req,res,next)=>{const id=req.header("x-request-id")||randomUUID();res.setHeader("x-request-id",id);(req as any).requestId=id;next();});
+app.get("/health",(_q,res)=>res.json({status:"ok",service:"supplysphere-api"}));
+app.get("/ready",async(_q,res)=>{try{const {PrismaClient}=await import("@prisma/client");await new PrismaClient().$queryRaw`SELECT 1`;res.json({status:"ready"});}catch{res.status(503).json({status:"not_ready"});}});
+app.use("/api/v1/auth",auth);
+app.use("/api/v1",authenticate,domain);
+app.use((err:any,_req:any,res:any,_next:any)=>{console.error("API request failed:",_req.method,_req.originalUrl,err?.message,err?.stack);const status=err.status|| (err.name==="ZodError"?400:err.code==="P2002"?409:500);const message=status===500?"Internal server error":err.name==="ZodError"?"Request validation failed":err.message;res.status(status).json({error:{code:status===500?"INTERNAL_ERROR":"REQUEST_ERROR",message}});});
+app.listen(Number(process.env.API_PORT||4019),"0.0.0.0",()=>console.log("SupplySphere API listening"));
+export default app;

@@ -1,0 +1,10 @@
+{
+ "info":{"name":"SupplySphere API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+ "variable":[{"key":"baseUrl","value":"http://localhost:4019/api/v1"},{"key":"token","value":""}],
+ "item":[
+  {"name":"Sign up","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/auth/signup","body":{"mode":"raw","raw":"{\"name\":\"Operations Admin\",\"email\":\"admin@example.test\",\"password\":\"change-this-password\"}"}}},
+  {"name":"Sign in","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/auth/signin","body":{"mode":"raw","raw":"{\"email\":\"admin@example.test\",\"password\":\"change-this-password\"}"}}},
+  {"name":"Dashboard","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/dashboard"}},
+  {"name":"Suppliers","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/suppliers"}}
+ ]
+}

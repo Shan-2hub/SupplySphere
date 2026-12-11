@@ -1,0 +1,2 @@
+const base=process.env.NEXT_PUBLIC_API_URL||"http://localhost:4019/api/v1";
+export async function api(path:string,options:RequestInit={}){const token=typeof window!=="undefined"?localStorage.getItem("ss_access"):null;const res=await fetch(`${base}${path}`,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:`Bearer ${token}`}:{ }),...options.headers}});const body=await res.json().catch(()=>({}));if(!res.ok)throw new Error(body.error?.message||"Request failed");return body.data??body;}
