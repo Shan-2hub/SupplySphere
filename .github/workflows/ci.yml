@@ -1,22 +1,32 @@
 name: SupplySphere CI
 on: [push, pull_request]
+
 jobs:
   planning-tests:
     runs-on: ubuntu-latest
-    defaults: {run: {working-directory: services/planning}}
+    defaults:
+      run:
+        working-directory: services/planning
+    env:
+      PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
+        with:
+          python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: pytest -q
+      - run: python -m pytest -q
+
   api-check:
     runs-on: ubuntu-latest
-    defaults: {run: {working-directory: apps/api}}
+    defaults:
+      run:
+        working-directory: apps/api
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: "22"}
-      - run: npm install
-      - run: npm test
+        with:
+          node-version: "22"
+      - run: npm install --include=dev
+      - run: node ./node_modules/vitest/vitest.mjs run
       - run: npm run build
