@@ -14,5 +14,5 @@ app.get("/ready",async(_q,res)=>{try{const {PrismaClient}=await import("@prisma/
 app.use("/api/v1/auth",auth);
 app.use("/api/v1",authenticate,domain);
 app.use((err:any,_req:any,res:any,_next:any)=>{console.error("API request failed:",_req.method,_req.originalUrl,err?.message,err?.stack);const status=err.status|| (err.name==="ZodError"?400:err.code==="P2002"?409:500);const message=status===500?"Internal server error":err.name==="ZodError"?"Request validation failed":err.message;res.status(status).json({error:{code:status===500?"INTERNAL_ERROR":"REQUEST_ERROR",message}});});
-app.listen(Number(process.env.API_PORT||4019),"0.0.0.0",()=>console.log("SupplySphere API listening"));
+app.listen(Number(process.env.PORT||process.env.API_PORT||4019),"0.0.0.0",()=>console.log("SupplySphere API listening"));
 export default app;
