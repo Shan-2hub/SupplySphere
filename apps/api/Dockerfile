@@ -8,4 +8,4 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 EXPOSE 4019
-CMD ["npm","run","start"]
+CMD ["sh","-c","npx prisma db push --skip-generate && npm run start"]
